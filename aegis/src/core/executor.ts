@@ -42,7 +42,8 @@ export async function executePlan(plan: ExecutionPlan): Promise<ExecutionResult>
   while (stepsRemaining.length > 0) {
     // Find steps whose dependencies are all met
     const readySteps = stepsRemaining.filter((step) => {
-      const depsMet = step.dependsOn.every((dep) => completedSteps.has(dep));
+      // a failed optional step does not hold up the steps after it
+      const depsMet = step.dependsOn.every((dep) => completedSteps.has(dep) || failedSteps.has(dep));
       const blockedByRequiredFailure = step.dependsOn.some(
         (dep) => failedSteps.has(dep) && plan.steps.find((s) => s.stepId === dep)?.isRequired,
       );
@@ -91,7 +92,8 @@ export async function executePlan(plan: ExecutionPlan): Promise<ExecutionResult>
 
   return {
     planId: plan.planId,
-    success: !hasRequiredFailure,
+    // steps that never became ready did not run, so the plan did not succeed
+    success: !hasRequiredFailure && stepsRemaining.length === 0,
     stepResults,
     totalDurationMs: Date.now() - startTime,
     rolledBack: false,

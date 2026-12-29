@@ -6,18 +6,36 @@
  * All messages are wrapped in IpcEnvelope for tracing.
  */
 
-import { connect, type NatsConnection, type JetStreamClient, type Codec, JSONCodec } from 'nats';
+import {
+  connect,
+  nanos,
+  type NatsConnection,
+  type JetStreamClient,
+  type Codec,
+  JSONCodec,
+} from 'nats';
 import type { IpcEnvelope } from '@edenvanguard/shared';
-import { NATS_SUBJECTS, createCorrelationId } from '@edenvanguard/shared';
+import { NATS_SUBJECTS, createCorrelationId, NATS_STREAM } from '@edenvanguard/shared';
 
 let nc: NatsConnection | null = null;
 let js: JetStreamClient | null = null;
 const codec: Codec<IpcEnvelope> = JSONCodec();
 
+/** Create the stream on first use. Both services call this; an identical existing stream is left as it is. */
+async function ensureStream(connection: NatsConnection): Promise<void> {
+  const manager = await connection.jetstreamManager();
+  await manager.streams.add({
+    name: NATS_STREAM.NAME,
+    subjects: NATS_STREAM.SUBJECTS,
+    max_age: nanos(NATS_STREAM.MAX_AGE_MS),
+  });
+}
+
 /** Connect to NATS JetStream */
 export async function connectNats(): Promise<void> {
   nc = await connect({ servers: process.env.NATS_URL ?? 'nats://localhost:4222' });
   js = nc.jetstream();
+  await ensureStream(nc);
   console.error('Connected to NATS JetStream');
 }
 

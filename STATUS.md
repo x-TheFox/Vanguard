@@ -25,11 +25,18 @@
 | Vanguard detection (crashDetector, forumWatcher, pasteLinkExtractor) | done | `vanguard/src/detection/*` |
 | Vanguard UI flows (buttons, checkbox builder, modals) + NATS IPC + Drizzle client | done | `vanguard/src/{ui,ipc,db}` |
 | PostgreSQL schema (9 Aegis tables + 1 MCP-server table) + Drizzle migration 0000 | done | `aegis/src/db/schema.ts`, `infra/db/migrations/` |
-| Unit tests: **116 across 4 workspaces** (shared 24, pterodactyl-mcp 26, aegis 45, vanguard 21) | done | `*/src/tests/*.test.ts` |
+| Unit tests: **125 across 4 workspaces** (shared 24, pterodactyl-mcp 28, aegis 52, vanguard 21) | done | `*/src/tests/*.test.ts` |
 | CI (GitHub Actions: install → build → typecheck → test) | done | `.github/workflows/ci.yml` |
 
 ## What is NOT implemented (honest deltas vs blueprint docs)
 
+- **Fixes proposed and approved in Discord**: crash plans are read-only. There is no flow yet that proposes a change,
+  waits for an admin and then runs it. The approve/reject buttons on suggestions only write a log line.
+- **Diagnostics and skills**: the crash parser, log analyzer and skill engine are written and tested, but the agent loop
+  does not call them yet, and it does not store its steps.
+- **Scheduler**: `cronScheduler` is implemented but never started, so the queued deployment pipeline does not run.
+  The admin `/deploy` command runs the planner directly. It has never been run against a real panel, and its rollback
+  does not say which backup to restore.
 - **Container-based sandbox isolation**: `docs/08_risks_and_limits.md §5` specifies
   Docker/cgroup limits; the code uses `child_process` with `ulimit` wrappers, command
   timeouts, output caps, and dangerous-pattern blocking instead. The resource-limit
@@ -48,5 +55,5 @@
 - `npm ci` clean install
 - `npm run build` (root, workspace dependency order) — exit 0
 - `npx tsc --noEmit` per workspace (shared, pterodactyl-mcp, vanguard, aegis) — 0 errors
-- `npm test` — 116/116 passing (pure unit tests; no live services required)
+- `npm test` — 125/125 passing (pure unit tests; no live services required)
 - `infra/docker/docker-compose.yml` — structurally valid (postgres 17-alpine + nats 2-alpine with healthchecks)

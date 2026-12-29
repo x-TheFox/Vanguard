@@ -114,17 +114,23 @@ class McpClientManager {
           );
         }
 
+        let result: Awaited<ReturnType<Client['callTool']>>;
         try {
-          const result = await connection.client.callTool({
+          result = await connection.client.callTool({
             name: toolName,
             arguments: params,
           });
           connection.circuitBreaker.recordSuccess();
-          return result;
         } catch (error) {
           connection.circuitBreaker.recordFailure();
           throw error;
         }
+        // MCP reports a failed tool in the result, not as an exception. The server itself is healthy, so the breaker
+        // stays closed, but the step must count as failed.
+        if (result.isError) {
+          throw new Error(`Tool "${toolName}" failed: ${JSON.stringify(result.content)}`);
+        }
+        return result;
       }
     }
 

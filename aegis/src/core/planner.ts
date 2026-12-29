@@ -10,6 +10,7 @@
 import { inferenceClient } from '../inference/client.js';
 import { mcpClient } from '../mcp/clientManager.js';
 import { createCorrelationId } from '@edenvanguard/shared';
+import { MODEL_PLAN_TOOLS, restrictModelPlan } from './planPolicy.js';
 import type { CorrelationId } from '@edenvanguard/shared';
 
 // ── Plan Types ─────────────────────────────────────────────────
@@ -35,7 +36,7 @@ export interface ExecutionPlan {
 
 /** Create an execution plan for a crash diagnosis task */
 export async function planCrashDiagnosis(crashContent: string): Promise<ExecutionPlan> {
-  const availableTools = mcpClient.listAvailableTools();
+  const availableTools = mcpClient.listAvailableTools().filter((t) => MODEL_PLAN_TOOLS.has(t));
 
   // Use LLM to analyze crash and create a plan
   const response = await inferenceClient.chat({
@@ -57,20 +58,8 @@ export async function planCrashDiagnosis(crashContent: string): Promise<Executio
   try {
     const jsonMatch = response.content.match(/\[[\s\S]*\]/);
     if (jsonMatch) {
-      const rawSteps = JSON.parse(jsonMatch[0]) as Array<{
-        description: string;
-        toolName: string;
-        params: Record<string, unknown>;
-        isRequired: boolean;
-      }>;
-      steps = rawSteps.map((s, i) => ({
-        stepId: i + 1,
-        description: s.description,
-        toolName: s.toolName,
-        params: s.params,
-        dependsOn: i > 0 ? [i] : [],
-        isRequired: s.isRequired ?? true,
-      }));
+      steps = restrictModelPlan(JSON.parse(jsonMatch[0]));
+      if (steps.length === 0) steps = createFallbackCrashPlan();
     } else {
       // Fallback: basic diagnostic plan
       steps = createFallbackCrashPlan();
@@ -189,7 +178,7 @@ export function planDeployment(
     description: 'Start server after deployment',
     toolName: 'start_server',
     params: { server_id: serverId },
-    dependsOn: [stepId - 1],
+    dependsOn: [stepId - 2],
     isRequired: true,
   });
 
@@ -199,7 +188,7 @@ export function planDeployment(
     description: 'Check server resources after startup',
     toolName: 'get_server_resources',
     params: { server_id: serverId },
-    dependsOn: [stepId - 1],
+    dependsOn: [stepId - 2],
     isRequired: true,
   });
 

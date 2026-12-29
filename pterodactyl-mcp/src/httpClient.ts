@@ -12,6 +12,7 @@
 import { credentialLoader } from './auth/credentialLoader.js';
 import { rateLimitTracker } from './rateLimiter/tracker.js';
 import { resolveToolScope } from './auth/keyScopeResolver.js';
+import { decodeBody, encodeBody } from './httpBody.js';
 import { redactSecrets } from '@edenvanguard/shared';
 
 interface PteroRequestOptions {
@@ -84,9 +85,9 @@ export class PteroHttpClient {
       headers: {
         Authorization: `Bearer ${credential.token}`,
         Accept: 'application/vnd.pterodactyl.v1+json',
-        'Content-Type': 'application/json',
+        'Content-Type': typeof body === 'string' ? 'text/plain' : 'application/json',
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: encodeBody(body),
     });
 
     // Update rate limit tracking from response headers
@@ -117,7 +118,7 @@ export class PteroHttpClient {
       );
     }
 
-    const data = (await response.json()) as T;
+    const data = (await decodeBody(response)) as T;
     return { data, status: response.status, headers: response.headers };
   }
 
