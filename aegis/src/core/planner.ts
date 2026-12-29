@@ -178,7 +178,7 @@ export function planDeployment(
     description: 'Start server after deployment',
     toolName: 'start_server',
     params: { server_id: serverId },
-    dependsOn: [stepId - 1],
+    dependsOn: [stepId - 2],
     isRequired: true,
   });
 
@@ -188,7 +188,7 @@ export function planDeployment(
     description: 'Check server resources after startup',
     toolName: 'get_server_resources',
     params: { server_id: serverId },
-    dependsOn: [stepId - 1],
+    dependsOn: [stepId - 2],
     isRequired: true,
   });
 
