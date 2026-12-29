@@ -25,6 +25,13 @@ export const NATS_SUBJECTS = {
   PTERO_RELOAD_CREDENTIALS: 'ptero-mcp.reload-credentials',
 } as const;
 
+/** JetStream stream that stores the messages between the two services. Publishing fails without it. */
+export const NATS_STREAM = {
+  NAME: 'EDENVANGUARD',
+  SUBJECTS: ['vanguard.>', 'aegis.>'],
+  MAX_AGE_MS: 7 * 24 * 60 * 60 * 1000,
+};
+
 // ── Permission Levels ───────────────────────────────────────
 
 export const PERMISSION_LEVELS = {

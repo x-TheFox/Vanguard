@@ -9,6 +9,7 @@
 
 import { createDiscordClient } from './gateway/bot.js';
 import { registerEventHandlers } from './gateway/eventHandlers.js';
+import { registerResultListener } from './gateway/resultListener.js';
 import { connectNats, disconnectNats } from './ipc/nats.js';
 
 async function main(): Promise<void> {
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
 
   // Register event handlers
   registerEventHandlers(client);
+  registerResultListener(client);
 
   // Login to Discord
   await client.login(token);
