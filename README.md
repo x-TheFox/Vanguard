@@ -10,7 +10,7 @@ EdenVanguard watches Discord support channels for Minecraft server crashes, diag
 
 ## Why
 
-Game-hosting communities drown in crash reports: players paste logs into Discord, volunteers eyeball them, and the same fixes get re-applied by hand. EdenVanguard turns that flow into an auditable pipeline: **detect → diagnose (LLM) → propose → approve → execute → verify**, with every step stored in PostgreSQL and every privileged operation passing through an MCP safety layer.
+Game-hosting communities drown in crash reports: players paste logs into Discord, volunteers eyeball them, and the same fixes get re-applied by hand. EdenVanguard turns that flow into an auditable pipeline: **detect → diagnose (LLM, read-only tools) → report**, with every server call passing through an MCP safety layer. Proposing a fix, approving it and storing each step are not built yet.
 
 ## Components
 

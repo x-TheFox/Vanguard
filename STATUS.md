@@ -32,6 +32,8 @@
 
 - **Fixes proposed and approved in Discord**: crash plans are read-only. There is no flow yet that proposes a change,
   waits for an admin and then runs it. The approve/reject buttons on suggestions only write a log line.
+- **Diagnostics and skills**: the crash parser, log analyzer and skill engine are written and tested, but the agent loop
+  does not call them yet, and it does not store its steps.
 - **Scheduler**: `cronScheduler` is implemented but never started, so the queued deployment pipeline does not run.
   The admin `/deploy` command runs the planner directly. It has never been run against a real panel, and its rollback
   does not say which backup to restore.
